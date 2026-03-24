@@ -29,6 +29,7 @@ export default function StaffPage() {
   const [search, setSearch] = useState("")
   const [roleFilter, setRoleFilter] = useState<string>("all")
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
+  const [staffDialogOpen, setStaffDialogOpen] = useState(false)
   const { isAdmin } = useAuth()
 
   const filtered = useMemo(() => {
@@ -47,7 +48,7 @@ export default function StaffPage() {
           <p className="text-sm text-muted-foreground">登録スタッフ: {staff.length}名</p>
         </div>
         {isAdmin && (
-          <Dialog>
+          <Dialog open={staffDialogOpen} onOpenChange={setStaffDialogOpen}>
             <DialogTrigger render={<Button className="bg-[#1E6FBF] hover:bg-[#1a5fa6]" />}>
               <Plus className="w-4 h-4 mr-2" />
               スタッフ追加
@@ -59,6 +60,7 @@ export default function StaffPage() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
+                  setStaffDialogOpen(false)
                   toast.success("スタッフを登録しました")
                 }}
                 className="space-y-4"

@@ -36,6 +36,7 @@ function formatDate(date: Date): string {
 
 export default function ShiftsPage() {
   const [weekStart, setWeekStart] = useState(getCurrentWeekStart)
+  const [shiftDialogOpen, setShiftDialogOpen] = useState(false)
   const { isAdmin } = useAuth()
 
   const shifts = useMemo(() => generateWeekShifts(weekStart), [weekStart])
@@ -81,7 +82,7 @@ export default function ShiftsPage() {
         </div>
         <div className="flex items-center gap-2">
           {isAdmin && (
-            <Dialog>
+            <Dialog open={shiftDialogOpen} onOpenChange={setShiftDialogOpen}>
               <DialogTrigger render={<Button className="bg-[#1E6FBF] hover:bg-[#1a5fa6]" />}>
                 <Plus className="w-4 h-4 mr-2" />
                 シフト追加
@@ -93,6 +94,7 @@ export default function ShiftsPage() {
                 <form
                   onSubmit={(e) => {
                     e.preventDefault()
+                    setShiftDialogOpen(false)
                     toast.success("シフトを追加しました")
                   }}
                   className="space-y-4"
@@ -140,7 +142,8 @@ export default function ShiftsPage() {
       </div>
 
       {/* Shift calendar grid */}
-      <div className="grid grid-cols-7 gap-2">
+      <div className="overflow-x-auto -mx-4 px-4 pb-2">
+      <div className="grid grid-cols-7 gap-2 min-w-[700px]">
         {/* Day headers */}
         {weekDates.map((date, i) => {
           const isToday = date.toDateString() === new Date().toDateString()
@@ -160,7 +163,7 @@ export default function ShiftsPage() {
 
         {/* Shift cells */}
         {weekDates.map((date, i) => {
-          const dateStr = date.toISOString().split("T")[0]
+          const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
           const dayShifts = shiftsByDate[dateStr] || []
           return (
             <div key={`shifts-${i}`} className="space-y-1 min-h-[200px]">
@@ -185,6 +188,7 @@ export default function ShiftsPage() {
             </div>
           )
         })}
+      </div>
       </div>
 
       {/* Legend */}

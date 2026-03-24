@@ -1,8 +1,19 @@
 import { AttendanceRecord } from "../types"
 
+// Seeded pseudo-random for deterministic attendance data
+function seededRandom(seed: number): () => number {
+  let s = seed
+  return () => {
+    s = (s * 16807 + 0) % 2147483647
+    return s / 2147483647
+  }
+}
+
 function generateMonthAttendance(staffId: string, month: number, year: number): AttendanceRecord[] {
   const records: AttendanceRecord[] = []
   const daysInMonth = new Date(year, month, 0).getDate()
+  const seed = parseInt(staffId.replace("s", "")) * 1000 + year * 100 + month
+  const rand = seededRandom(seed)
 
   for (let day = 1; day <= daysInMonth; day++) {
     const date = new Date(year, month - 1, day)
@@ -16,23 +27,23 @@ function generateMonthAttendance(staffId: string, month: number, year: number): 
 
     const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
 
-    // Random leave days (about 5% chance)
-    const rand = Math.random()
-    if (rand < 0.03) {
+    // Deterministic leave days (about 5% chance)
+    const r = rand()
+    if (r < 0.03) {
       records.push({
         staffId, date: dateStr, clockIn: "", clockOut: "",
         type: "leave", leaveType: "paid",
       })
-    } else if (rand < 0.05) {
+    } else if (r < 0.05) {
       records.push({
         staffId, date: dateStr, clockIn: "", clockOut: "",
         type: "absent", leaveType: "sick",
       })
     } else {
-      const clockInHour = 8 + Math.floor(Math.random() * 2)
-      const clockInMin = Math.floor(Math.random() * 30)
-      const clockOutHour = 17 + Math.floor(Math.random() * 3)
-      const clockOutMin = Math.floor(Math.random() * 60)
+      const clockInHour = 8 + Math.floor(rand() * 2)
+      const clockInMin = Math.floor(rand() * 30)
+      const clockOutHour = 17 + Math.floor(rand() * 3)
+      const clockOutMin = Math.floor(rand() * 60)
       records.push({
         staffId, date: dateStr,
         clockIn: `${String(clockInHour).padStart(2, "0")}:${String(clockInMin).padStart(2, "0")}`,

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Shield, User, Heart, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -10,8 +10,12 @@ import { UserRole } from "@/lib/types"
 
 export default function LoginPage() {
   const [selectedRole, setSelectedRole] = useState<UserRole>("admin")
-  const { login } = useAuth()
+  const { login, user } = useAuth()
   const router = useRouter()
+
+  useEffect(() => {
+    if (user) router.push("/dashboard")
+  }, [user, router])
 
   const handleLogin = () => {
     login(selectedRole)

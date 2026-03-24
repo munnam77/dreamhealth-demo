@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react"
 import Link from "next/link"
-import { Search, Plus, Filter } from "lucide-react"
+import { Search, Plus } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -148,16 +148,16 @@ export default function PatientsPage() {
               {filtered.map((patient) => {
                 const config = statusConfig[patient.status]
                 return (
-                  <tr key={patient.id} className="border-b last:border-0 hover:bg-muted/50 cursor-pointer">
+                  <tr key={patient.id} className="border-b last:border-0 hover:bg-muted/50 cursor-pointer" onClick={() => window.location.href = `/patients/${patient.id}`}>
                     <td className="p-3">
-                      <Link href={`/patients/${patient.id}`} className="font-mono text-xs text-[#1E6FBF]">
+                      <span className="font-mono text-xs text-[#1E6FBF]">
                         {patient.patientNumber}
-                      </Link>
+                      </span>
                     </td>
                     <td className="p-3">
-                      <Link href={`/patients/${patient.id}`} className="font-medium hover:text-[#1E6FBF]">
+                      <span className="font-medium">
                         {patient.name}
-                      </Link>
+                      </span>
                       <div className="text-xs text-muted-foreground">{patient.nameKana}</div>
                     </td>
                     <td className="p-3">{patient.age}歳</td>

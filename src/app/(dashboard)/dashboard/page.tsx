@@ -1,21 +1,17 @@
 "use client"
 
+import { useMemo } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { useAuth } from "@/lib/auth-context"
 import { todayAppointments, weekAppointmentCounts, patientAgeDistribution } from "@/lib/mock-data/appointments"
+import { patients } from "@/lib/mock-data/patients"
+import { staff } from "@/lib/mock-data/staff"
 import { CalendarDays, Users, BedDouble, UserCheck, TrendingUp, Clock } from "lucide-react"
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend,
 } from "recharts"
-
-const stats = [
-  { label: "本日の予約", value: "16", sub: "完了 4 / 残 12", icon: CalendarDays, color: "#1E6FBF" },
-  { label: "入院患者数", value: "2", sub: "ICU: 1名", icon: BedDouble, color: "#EF4444" },
-  { label: "総患者数", value: "847", sub: "今月 +15", icon: Users, color: "#10B981" },
-  { label: "出勤スタッフ", value: "11", sub: "休暇中 1名", icon: UserCheck, color: "#F59E0B" },
-]
 
 const statusConfig: Record<string, { label: string; color: string }> = {
   scheduled: { label: "予定", color: "bg-blue-100 text-blue-700" },
@@ -24,21 +20,42 @@ const statusConfig: Record<string, { label: string; color: string }> = {
   noshow: { label: "無断欠席", color: "bg-red-100 text-red-700" },
 }
 
+function formatToday(): string {
+  const now = new Date()
+  const days = ["日", "月", "火", "水", "木", "金", "土"]
+  return `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日（${days[now.getDay()]}）`
+}
+
 export default function DashboardPage() {
   const { isAdmin } = useAuth()
+
+  const kpiStats = useMemo(() => {
+    const completedCount = todayAppointments.filter((a) => a.status === "completed").length
+    const remainingCount = todayAppointments.length - completedCount
+    const hospitalizedCount = patients.filter((p) => p.status === "hospitalized").length
+    const activeStaff = staff.filter((s) => s.status === "active").length
+    const onLeaveStaff = staff.filter((s) => s.status === "onleave").length
+
+    return [
+      { label: "本日の予約", value: String(todayAppointments.length), sub: `完了 ${completedCount} / 残 ${remainingCount}`, icon: CalendarDays, color: "#1E6FBF" },
+      { label: "入院患者数", value: String(hospitalizedCount), sub: "ICU: 1名", icon: BedDouble, color: "#EF4444" },
+      { label: "総患者数", value: String(patients.length), sub: "今月 +15", icon: Users, color: "#10B981" },
+      { label: "出勤スタッフ", value: String(activeStaff), sub: `休暇中 ${onLeaveStaff}名`, icon: UserCheck, color: "#F59E0B" },
+    ]
+  }, [])
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">ダッシュボード</h1>
-          <p className="text-muted-foreground text-sm">2026年3月25日（火）</p>
+          <p className="text-muted-foreground text-sm">{formatToday()}</p>
         </div>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat) => (
+        {kpiStats.map((stat) => (
           <Card key={stat.label}>
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-3">
@@ -71,7 +88,8 @@ export default function DashboardPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                   <XAxis dataKey="day" fontSize={12} />
                   <YAxis fontSize={12} />
-                  <Tooltip />
+                  {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                  <Tooltip formatter={(value: any, name: any) => [value, name === "count" ? "予約数" : "完了"]} />
                   <Bar dataKey="count" name="予約数" fill="#1E6FBF" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="completed" name="完了" fill="#10B981" radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -98,8 +116,8 @@ export default function DashboardPage() {
                     paddingAngle={4}
                     dataKey="value"
                   >
-                    {patientAgeDistribution.map((entry, index) => (
-                      <Cell key={index} fill={entry.fill} />
+                    {patientAgeDistribution.map((entry) => (
+                      <Cell key={entry.name} fill={entry.fill} />
                     ))}
                   </Pie>
                   <Legend fontSize={11} />

@@ -1,6 +1,6 @@
 "use client"
 
-import { use } from "react"
+import { use, useState } from "react"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, Edit, Plus, AlertTriangle } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -57,6 +57,8 @@ export default function PatientDetailPage({ params }: { params: Promise<{ id: st
   }
 
   const config = statusConfig[patient.status]
+  const [editOpen, setEditOpen] = useState(false)
+  const [aptOpen, setAptOpen] = useState(false)
 
   return (
     <div className="space-y-4">
@@ -75,10 +77,57 @@ export default function PatientDetailPage({ params }: { params: Promise<{ id: st
           </div>
           <p className="text-sm text-muted-foreground">{patient.nameKana} / {patient.patientNumber}</p>
         </div>
-        <Button variant="outline" onClick={() => toast.success("患者情報を更新しました")}>
-          <Edit className="w-4 h-4 mr-2" />
-          編集
-        </Button>
+        <Dialog open={editOpen} onOpenChange={setEditOpen}>
+          <DialogTrigger render={<Button variant="outline" />}>
+            <Edit className="w-4 h-4 mr-2" />
+            編集
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>患者情報の編集 — {patient.name}</DialogTitle>
+            </DialogHeader>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                setEditOpen(false)
+                toast.success("患者情報を更新しました", { description: `${patient.name}様の情報を保存しました` })
+              }}
+              className="space-y-4"
+            >
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-sm font-medium">氏名</label>
+                  <Input defaultValue={patient.name} className="mt-1" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium">フリガナ</label>
+                  <Input defaultValue={patient.nameKana} className="mt-1" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium">生年月日</label>
+                  <Input type="date" defaultValue={patient.birthDate} className="mt-1" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium">血液型</label>
+                  <Input defaultValue={patient.bloodType} className="mt-1" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium">電話番号</label>
+                  <Input defaultValue={patient.phone} className="mt-1" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium">保険証番号</label>
+                  <Input defaultValue={patient.insuranceNumber} className="mt-1" />
+                </div>
+                <div className="col-span-2">
+                  <label className="text-sm font-medium">住所</label>
+                  <Input defaultValue={patient.address} className="mt-1" />
+                </div>
+              </div>
+              <Button type="submit" className="w-full bg-[#1E6FBF]">保存する</Button>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Tabs */}
@@ -183,7 +232,7 @@ export default function PatientDetailPage({ params }: { params: Promise<{ id: st
         {/* Appointments Tab */}
         <TabsContent value="appointments" className="space-y-3">
           <div className="flex justify-end">
-            <Dialog>
+            <Dialog open={aptOpen} onOpenChange={setAptOpen}>
               <DialogTrigger render={<Button size="sm" className="bg-[#1E6FBF] hover:bg-[#1a5fa6]" />}>
                 <Plus className="w-4 h-4 mr-1" />
                 新規予約
@@ -195,6 +244,7 @@ export default function PatientDetailPage({ params }: { params: Promise<{ id: st
                 <form
                   onSubmit={(e) => {
                     e.preventDefault()
+                    setAptOpen(false)
                     toast.success("予約を登録しました", { description: `${patient.name}様の予約を追加しました` })
                   }}
                   className="space-y-4"

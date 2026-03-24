@@ -29,7 +29,7 @@ export function generateWeekShifts(weekStartDate: Date): Shift[] {
   for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
     const date = new Date(weekStartDate)
     date.setDate(date.getDate() + dayOffset)
-    const dateStr = date.toISOString().split("T")[0]
+    const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
     const dayOfWeek = date.getDay()
 
     for (const pattern of shiftPatterns) {
